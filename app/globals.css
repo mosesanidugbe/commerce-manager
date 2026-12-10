@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@theme {
+  --font-serif: "Playfair Display Variable", Georgia, serif;
+  --font-sans: "DM Sans Variable", Arial, sans-serif;
+}
+:root {
+  --forest: #2D4A2D;
+  --cream: #FAF7F2;
+  --beige: #F5F0E8;
+  --gold: #C9A84C;
+  --ink: #1A2A1A;
+  --brass: #8B6914;
+}
+body { font-family: var(--font-sans); color: var(--ink); background-color: var(--cream); min-width: 280px; }
+button, summary, select { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:where(a,button,input,select,textarea,summary):focus-visible { outline: 2px solid #8b6914; outline-offset: 3px; }
