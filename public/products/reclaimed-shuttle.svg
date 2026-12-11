@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 492" role="img" aria-labelledby="title description">
+<title id="title">Reclaimed Shuttle</title><desc id="description">A wooden weaving shuttle with exposed grain and a spool of natural thread.</desc><defs>
+  <linearGradient id="wood" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffe4ab"/><stop offset=".42" stop-color="#d8985f"/><stop offset=".75" stop-color="#af6840"/><stop offset="1" stop-color="#f2be81"/></linearGradient>
+  <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fae7ae"/><stop offset=".3" stop-color="#d49c55"/><stop offset=".63" stop-color="#8f5233"/><stop offset="1" stop-color="#dcad70"/></linearGradient>
+  <linearGradient id="steel" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e3e5eb"/><stop offset=".45" stop-color="#a9a9b5"/><stop offset=".49" stop-color="#efeff5"/><stop offset="1" stop-color="#c6c6d0"/></linearGradient>
+  <linearGradient id="metal" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f2ddd0"/><stop offset=".5" stop-color="#a47b6e"/><stop offset="1" stop-color="#694943"/></linearGradient>
+  <pattern id="grain" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="4" r=".75" fill="#33243d" opacity=".18"/><circle cx="7" cy="8" r=".45" fill="white" opacity=".7"/></pattern>
+  <pattern id="linen" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6M0 0V6" fill="none" stroke="#6c493d" stroke-width=".55" opacity=".32"/></pattern>
+  <pattern id="graph" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 0H13M0 0V13" fill="none" stroke="#8f93bd" stroke-width=".76" opacity=".6"/></pattern>
+  <filter id="object-shadow" x="-45%" y="-45%" width="200%" height="210%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="12" result="blur"/><feOffset in="blur" dx="10" dy="16" result="offset"/><feFlood flood-color="#2A1738" flood-opacity=".32" result="color"/><feComposite in="color" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="light" cx=".22" cy=".14" r=".9"><stop stop-color="white" stop-opacity=".56"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="#F2DFC5" d="M0 0h660v492H0z"/>
+<path fill="url(#light)" d="M0 0h660v492H0z"/>
+<path fill="url(#grain)" opacity=".32" d="M0 0h660v492H0z"/>
+<circle cx="568" cy="59" r="184" fill="#dfc2a2" opacity=".30"/><circle cx="568" cy="59" r="184" fill="none" stroke="white" opacity=".36"/><path d="M-46 470C111 414 168 490 319 454s237-130 391-98" fill="none" stroke="white" stroke-width="2" opacity=".4"/>
+<path d="M76 342q90 44 154-1 59-39 178-23 47 7 90-18" fill="none" stroke="#b99279" stroke-width="2.6" opacity=".63" stroke-linecap="round"/><g filter="url(#object-shadow)"><g transform="translate(326 249) rotate(-20) scale(1.55)"><path d="M-156 0C-119-34-74-46-12-48 62-50 119-33 155-1 106 36 60 48-1 49-74 49-112 32-156 0Z" transform="translate(0 5)" fill="#72422f"/>
+<path d="M-156 0C-119-34-74-46-12-48 62-50 119-33 155-1 106 36 60 48-1 49-74 49-112 32-156 0Zm70 0c19 22 48 30 82 30 37 0 65-11 86-31-17-18-48-26-85-26C-38-29-68-20-86 0Z" fill="url(#wood)" fill-rule="evenodd" stroke="#824b39" stroke-width="1.3"/>
+<path d="M-138-2c45-33 102-38 139-37q78 1 138 37M-133 4c46 26 92 33 136 36 49-1 90-11 122-27M-115 6q34 24 86 25M-114-7q43-21 81-22m72 59q43-4 64-18m-38-44q26 4 49 17" fill="none" stroke="#874b38" stroke-width="1.35" opacity=".45" stroke-linecap="round"/>
+<path d="M-68 0H66" stroke="#8d674f" stroke-width="5" stroke-linecap="round"/><rect x="-40" y="-16" width="85" height="33" rx="7" fill="#ded2bc"/>
+<path d="M-33-15v31m7-31v31m7-31v31m7-31v31m7-31v31m7-31v31m7-31v31m7-31v31m7-31v31m7-31v31m7-31v31m7-31v31" stroke="#a99372" stroke-width="1.3" opacity=".79"/>
+<path d="M-49-8q-11-15-31-17" fill="none" stroke="#f8e1b6" stroke-width="1.5"/></g></g>
+</svg>

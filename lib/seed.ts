@@ -1,20 +1,21 @@
 import type { PoolClient } from 'pg'
 import type { Condition } from './contracts'
 import { settings } from './db'
+import { brand } from './config'
 
 type Seed = {
   file: string; name: string; brand: string; family: string; description: string
   variants: [size: string, condition: Condition, price: number, stock: number][]
 }
 export const seedProducts: Seed[] = [
-  { file: 'mango-aoud', name: 'Mango Aoud', brand: 'Gritti', family: 'Oud & Oriental', description: 'Juicy mango over smooth oud and warm woods.', variants: [['100ml', 'pre-loved', 150000, 1], ['5ml', 'decant', 18000, 8]] },
-  { file: 'ani', name: 'Ani', brand: 'Nishane', family: 'Spicy', description: 'A full-bodied vanilla with bright spice and warm resin.', variants: [['100ml', 'pre-loved', 180000, 3], ['10ml', 'decant', 28000, 6]] },
-  { file: 'gris-charnel', name: 'Gris Charnel', brand: 'BDK Parfums', family: 'Woody', description: 'Creamy fig, soft spice and sandalwood.', variants: [['100ml', 'new', 250000, 5], ['5ml', 'decant', 22000, 7]] },
-  { file: 'tempt-me-not', name: 'Tempt Me Not', brand: 'Navitus Parfums', family: 'Floral', description: 'Velvety florals with a creamy sweetness and warm woods.', variants: [['100ml', 'pre-loved', 180000, 2]] },
-  { file: 'vivamor', name: 'Vivamor', brand: 'Vivamor', family: 'Fresh & Citrus', description: 'A collector’s pre-loved bottle, shown here as a sample listing.', variants: [['100ml', 'pre-loved', 140000, 2]] },
-  { file: 'bravi', name: 'Bravi', brand: 'Thameen London', family: 'Woody', description: 'A rich woody profile with an elegant character.', variants: [['100ml', 'pre-loved', 200000, 4], ['5ml', 'decant', 20000, 1]] },
-  { file: 'lipstick-rose', name: 'Lipstick Rose', brand: 'Frédéric Malle', family: 'Floral', description: 'Vintage rose with a soft, powdery finish.', variants: [['50ml', 'new', 420000, 0]] },
-  { file: 'blanche-bete', name: 'Blanche Bête', brand: 'Liquides Imaginaires', family: 'Musky', description: 'Milky vanilla and coconut wrapped in soft musk and floral notes.', variants: [['100ml', 'pre-loved', 145000, 3], ['5ml', 'decant', 19000, 6]] },
+  { file: 'weft-starter-kit', name: 'Weft Starter Kit', brand: brand.name, family: 'Kits', description: 'A small loom, a wooden comb and yarn for a first woven piece.', variants: [['Mini', 'new', 14500, 1], ['Standard', 'new', 24000, 6]] },
+  { file: 'field-shears', name: 'Field Shears', brand: brand.name, family: 'Tools', description: 'Precise, weighty scissors with an easy-grip finish for cutting thread or fabric.', variants: [['5 inch', 'new', 14500, 7], ['8 inch', 'new', 20500, 4]] },
+  { file: 'clay-thread-set', name: 'Clay Thread Set', brand: brand.name, family: 'Materials', description: 'Soft cotton thread in terracotta, sand and smoky rose.', variants: [['Set of 3', 'new', 8500, 9], ['Set of 6', 'new', 14500, 5]] },
+  { file: 'loop-hoop', name: 'Loop Hoop', brand: brand.name, family: 'Tools', description: 'A smooth wooden embroidery hoop with an adjustable screw.', variants: [['15 cm', 'new', 6600, 4], ['20 cm', 'new', 9800, 2]] },
+  { file: 'thread-sampler', name: 'Thread Sampler', brand: brand.name, family: 'Materials', description: 'A pocket-sized card of cotton colour samples to try before choosing a full spool.', variants: [['Warm edit', 'decant', 3500, 12], ['Cool edit', 'decant', 3500, 6]] },
+  { file: 'reclaimed-shuttle', name: 'Reclaimed Shuttle', brand: brand.name, family: 'Tools', description: 'A polished shuttle cut from reclaimed hardwood for small weaving projects.', variants: [['24 cm', 'pre-loved', 9200, 3]] },
+  { file: 'moss-ribbon', name: 'Moss Ribbon', brand: brand.name, family: 'Materials', description: 'Soft woven ribbon in a deep moss shade with a neatly finished edge.', variants: [['3 metre roll', 'new', 4500, 0]] },
+  { file: 'stitch-notebook', name: 'Stitch Notebook', brand: brand.name, family: 'Studio', description: 'A lay-flat grid notebook for stitch counts, sketches and experiments.', variants: [['A5', 'new', 7700, 8], ['A6', 'new', 5400, 3]] },
 ]
 
 export async function seedWorkspace(db: PoolClient, workspace: string, code: () => string) {
@@ -22,7 +23,7 @@ export async function seedWorkspace(db: PoolClient, workspace: string, code: () 
   for (const product of seedProducts) {
     const { rows: [p] } = await db.query<{ id: string }>(
       'INSERT INTO cm_products(workspace_id,name,brand,description,family,image) VALUES($1,$2,$3,$4,$5,$6) RETURNING id',
-      [workspace, product.name, product.brand, product.description, product.family, '/bottles/' + product.file + '.svg'],
+      [workspace, product.name, product.brand, product.description, product.family, '/products/' + product.file + '.svg'],
     )
     for (const [size, condition, price, stock] of product.variants) {
       const { rows: [v] } = await db.query<{ id: string }>(
@@ -33,9 +34,9 @@ export async function seedWorkspace(db: PoolClient, workspace: string, code: () 
     }
   }
   for (const [status, name, variant, fee] of [
-    ['paid', 'Demo Client A', samples.find((v) => v.file === 'gris-charnel' && v.condition === 'new')!, 4500],
-    ['pending', 'Demo Client B', samples.find((v) => v.file === 'tempt-me-not')!, 0],
-    ['fulfilled', 'Demo Client C', samples.find((v) => v.file === 'blanche-bete' && v.condition === 'pre-loved')!, 6000],
+    ['paid', 'Demo Client A', samples.find((v) => v.file === 'field-shears' && v.condition === 'new')!, 4500],
+    ['pending', 'Demo Client B', samples.find((v) => v.file === 'loop-hoop')!, 0],
+    ['fulfilled', 'Demo Client C', samples.find((v) => v.file === 'reclaimed-shuttle' && v.condition === 'pre-loved')!, 6000],
   ] as const) {
     const ref = code()
     const { rows: [order] } = await db.query<{ id: string }>(

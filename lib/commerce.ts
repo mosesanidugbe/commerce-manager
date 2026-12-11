@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg'
 import { z } from 'zod'
-import { brand, money } from './config'
+import { brand, conditionLabels, money } from './config'
 import { conditions } from './contracts'
 import type { Catalog, Condition, Dashboard, History, Order, OrderLine, Product, Variant } from './contracts'
 import { BusinessError, settings } from './db'
@@ -10,7 +10,7 @@ export const uuid = z.string().uuid()
 const short = (max: number) => z.string().trim().min(1).max(max)
 const price = z.number().int().min(1).max(100_000_000)
 const stock = z.number().int().min(0).max(1_000_000)
-const image = z.string().regex(/^\/bottles\/[a-z0-9-]+\.svg$/).nullable()
+const image = z.string().regex(/^\/products\/[a-z0-9-]+\.svg$/).nullable()
 export const variantInput = z.object({ size: short(35), condition: z.enum(conditions), price, stock }).strict()
 export const variantEdit = variantInput.extend({ active: z.boolean() }).partial().strict()
 const productInfo = z.object({
@@ -23,7 +23,7 @@ export const restockInput = z.object({
   quantity: z.number().int().min(1).max(10000), note: z.string().trim().max(140).optional(),
 }).strict()
 const itemsInput = z.array(z.object({ variantId: uuid, quantity: z.number().int().min(1).max(99) }).strict())
-  .min(1, 'Add at least one fragrance.').max(24)
+  .min(1, 'Add at least one product.').max(24)
   .refine((list) => new Set(list.map((item) => item.variantId)).size === list.length, 'Combine duplicate lines into one quantity.')
 export const publicOrderInput = z.object({
   items: itemsInput, customerName: z.string().trim().max(80).optional(),
@@ -155,7 +155,7 @@ async function matchLines(db: PoolClient, workspace: string, items: ItemData, ol
   const previous = new Map(old?.lines.map((line) => [line.variantId, line]))
   return items.map((item): OrderLine => {
     const variant = variants.get(item.variantId)
-    if (!variant || !variant.active || !variant.productActive) conflict('A selected fragrance is no longer available. Refresh the catalogue.')
+    if (!variant || !variant.active || !variant.productActive) conflict('A selected product is no longer available. Refresh the catalogue.')
     const available = Math.max(0, variant.stock - (reserved.get(variant.id) ?? 0))
     if (item.quantity > available) conflict(variant.productName + ' (' + variant.size + '): only ' + available + ' available now.')
     const before = previous.get(item.variantId)
@@ -318,14 +318,14 @@ export function whatsappDraft(order: Order) {
   const recipient = demoRecipient()
   if (!recipient) return null
   const oneLine = (text: string) => text.replace(/[\r\n\t]+/g, ' ')
-  const expires = new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short', timeZone: brand.timeZone })
+  const expires = new Intl.DateTimeFormat(brand.locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: brand.timeZone })
     .format(new Date(order.expiresAt))
   const text = [
     '*DEMO ONLY · ' + brand.name + '*', 'This is a sample order. Please do not send any payment.',
     '', '*Order reference:* ' + order.reference, '*Customer label:* ' + oneLine(order.customerName), '',
-    ...order.lines.map((line) => '• ' + oneLine(line.productName) + ' (' + oneLine(line.size) + ', ' + line.condition + ') ×' + line.quantity + ' — ' + money(line.unitPrice * line.quantity)),
+    ...order.lines.map((line) => '• ' + oneLine(line.productName) + ' (' + oneLine(line.size) + ', ' + conditionLabels[line.condition] + ') ×' + line.quantity + ' — ' + money(line.unitPrice * line.quantity)),
     '', '*Items subtotal:* ' + money(order.subtotal), 'Delivery charge to be agreed separately.',
-    'Sample hold expires: ' + expires + ' WAT.',
+    'Sample hold expires: ' + expires + ' (' + brand.timeZone + ').',
   ].join('\n')
   return 'https://wa.me/' + recipient + '?text=' + encodeURIComponent(text.toWellFormed())
 }

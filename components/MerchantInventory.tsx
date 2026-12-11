@@ -4,9 +4,9 @@ import { Archive, ChevronDown, ChevronRight, PackagePlus, Pencil, Plus, RotateCc
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '@/lib/client'
-import { brand } from '@/lib/config'
+import { brand, catalogIllustrations, conditionLabels } from '@/lib/config'
 import type { Product, Variant } from '@/lib/contracts'
-import { Amount, EmptyState, PerfumeThumb, StockPill } from './MerchantUi'
+import { Amount, EmptyState, ProductThumb, StockPill } from './MerchantUi'
 import type { ActionRunner } from './MerchantUi'
 
 type Editor =
@@ -24,22 +24,7 @@ const filters = [
 ] as const
 type Filter = (typeof filters)[number]['id']
 
-const conditions: Record<Variant['condition'], string> = {
-  new: 'New',
-  'pre-loved': 'Pre-loved',
-  decant: 'Decant',
-}
-const images = [
-  { path: '', name: 'Default illustration' },
-  { path: '/bottles/mango-aoud.svg', name: 'Golden amber' },
-  { path: '/bottles/ani.svg', name: 'Amber and obsidian' },
-  { path: '/bottles/gris-charnel.svg', name: 'Grey frosted' },
-  { path: '/bottles/tempt-me-not.svg', name: 'Dark burgundy' },
-  { path: '/bottles/vivamor.svg', name: 'Champagne' },
-  { path: '/bottles/bravi.svg', name: 'Forest green' },
-  { path: '/bottles/lipstick-rose.svg', name: 'Rose' },
-  { path: '/bottles/blanche-bete.svg', name: 'Ivory' },
-]
+const images = [{ path: '', name: 'Default illustration' }, ...catalogIllustrations]
 
 function variantInitial(variant?: Variant) {
   return {
@@ -92,7 +77,7 @@ export function InventorySection({ products, busy, runAction, initialFilter = 'a
   return (
     <section className="cm-section" ref={section}>
       <div className="cm-section-intro">
-        <div><div className="cm-kicker"><span /> Stockroom</div><h1 tabIndex={-1}>Inventory</h1><p>Adjust fragrance listings, track quantities, and restock specific sizes.</p></div>
+        <div><div className="cm-kicker"><span /> Stockroom</div><h1 tabIndex={-1}>Inventory</h1><p>Manage listings, track quantities and restock individual variants.</p></div>
         {!editor ? <button type="button" className="cm-button cm-primary" onClick={() => setEditor({type:'new-product'})}><Plus size={18} aria-hidden="true" /> Add product</button> : null}
       </div>
       {editor?.type === 'new-product' || editor?.type === 'edit-product' && product ? (
@@ -116,7 +101,7 @@ export function InventorySection({ products, busy, runAction, initialFilter = 'a
       <div className="cm-card cm-list-card">
         <div className="cm-filter-row">
           <label className="cm-search"><Search size={17} aria-hidden="true" /><span className="sr-only">Search inventory</span>
-            <input type="search" placeholder="Search fragrance, house or family" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <input type="search" placeholder="Search product, brand or collection" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
           <label className="cm-small-select"><span className="sr-only">Filter inventory</span><select value={filter} onChange={(e) => setFilter(e.target.value as Filter)}>
             {filters.map(({id,label}) => <option key={id} value={id}>{label}</option>)}
@@ -128,7 +113,7 @@ export function InventorySection({ products, busy, runAction, initialFilter = 'a
           const available = active.reduce((total, v) => total + v.available, 0)
           return <article className="cm-product-entry" key={item.id}>
             <div className="cm-product-row">
-              <div className="cm-product-info"><PerfumeThumb image={item.image} /><div><strong>{item.name}</strong><small>{item.brand} · {item.family}</small></div></div>
+              <div className="cm-product-info"><ProductThumb image={item.image} /><div><strong>{item.name}</strong><small>{item.brand} · {item.family}</small></div></div>
               <div className="cm-product-count"><strong>{available}</strong><small>available</small></div>
               <div className="cm-product-count"><strong>{active.length}</strong><small>active variants</small></div>
               <button type="button" className="cm-button cm-secondary cm-manage" aria-label={'Manage ' + item.name} aria-expanded={open} onClick={() => setExpanded(open ? null : item.id)}>
@@ -145,7 +130,7 @@ export function InventorySection({ products, busy, runAction, initialFilter = 'a
               </div>
               <div className="cm-variant-list">
                 {item.variants.map((v) => <div className="cm-variant" key={v.id}>
-                  <div><strong>{v.size} · {conditions[v.condition]}</strong><small>On hand {v.stock} · Reserved {v.reserved} · Available {v.available}</small></div>
+                  <div><strong>{v.size} · {conditionLabels[v.condition]}</strong><small>On hand {v.stock} · Reserved {v.reserved} · Available {v.available}</small></div>
                   <Amount value={v.price} />
                   <StockPill variant={v} />
                   <div className="cm-variant-buttons">
@@ -170,9 +155,9 @@ function VariantFields({ state, setState, minStock = 0 }: {
   state: VariantDraft; setState: (next: VariantDraft) => void; minStock?: number
 }) {
   return <div className="cm-form-pair">
-    <label>Size<input required maxLength={35} value={state.size} placeholder="e.g. 100ml or 5ml" onChange={(e) => setState({...state, size:e.target.value})} /></label>
+    <label>Variant<input required maxLength={35} value={state.size} placeholder="e.g. Small or 3-pack" onChange={(e) => setState({...state, size:e.target.value})} /></label>
     <label>Condition<select value={state.condition} onChange={(e) => setState({...state, condition: e.target.value as Variant['condition']})}>
-      {Object.entries(conditions).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+      {Object.entries(conditionLabels).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
     </select></label>
     <label>Unit price (₦)<input required type="number" min={1} max={100_000_000} step={1} value={state.price} onChange={(e) => setState({...state, price: e.target.value})} /></label>
     <label>On-hand stock<input required type="number" min={minStock} max={1_000_000} step={1} value={state.stock} onChange={(e) => setState({...state, stock: e.target.value})} /></label>
@@ -205,13 +190,13 @@ function ProductEditor({ product, busy, runAction, close }: {
   }
 
   return <div className="cm-card cm-editor">
-    <EditorHeader title={product ? 'Edit product' : 'Add product'} description={product ? 'Changes to an active product appear in the demo storefront.' : 'Create a sample listing and its first size or condition.'} close={close} />
+    <EditorHeader title={product ? 'Edit product' : 'Add product'} description={product ? 'Changes to an active product appear in the demo storefront.' : 'Create a sample listing and its first variant.'} close={close} />
     <form className="cm-form" onSubmit={save}>
       <div className="cm-form-pair">
         <label>Product name<input required maxLength={85} value={data.name} onChange={(e) => update('name', e.target.value)} /></label>
-        <label>Fragrance house<input required maxLength={75} value={data.brand} onChange={(e) => update('brand', e.target.value)} /></label>
-        <label>Scent family<input required maxLength={45} placeholder="e.g. Woody or Floral" value={data.family} onChange={(e) => update('family', e.target.value)} /></label>
-        <label>Bottle illustration<select value={data.image} onChange={(e) => update('image', e.target.value)}>
+        <label>Brand<input required maxLength={75} value={data.brand} onChange={(e) => update('brand', e.target.value)} /></label>
+        <label>Collection<input required maxLength={45} placeholder="e.g. Tools or Materials" value={data.family} onChange={(e) => update('family', e.target.value)} /></label>
+        <label>Product illustration<select value={data.image} onChange={(e) => update('image', e.target.value)}>
           {images.map(({path,name}) => <option value={path} key={path}>{name}</option>)}
           {data.image && !images.some(({path}) => path === data.image) ? <option value={data.image}>Existing illustration</option> : null}
         </select></label>
@@ -235,7 +220,7 @@ function VariantEditor({ product, variant, busy, runAction, close }: {
     if (saved) close()
   }
   return <div className="cm-card cm-editor">
-    <EditorHeader title={variant ? 'Edit variant' : 'Add variant'} description={product.name + (variant?.reserved ? ' · On-hand stock cannot go below ' + variant.reserved + ' reserved units.' : ' · Set a size, condition, price and opening quantity.')} close={close} />
+    <EditorHeader title={variant ? 'Edit variant' : 'Add variant'} description={product.name + (variant?.reserved ? ' · On-hand stock cannot go below ' + variant.reserved + ' reserved units.' : ' · Set a variant name, condition, price and opening quantity.')} close={close} />
     <form className="cm-form" onSubmit={save}>
       <VariantFields state={draft} setState={setDraft} minStock={variant?.reserved ?? 0} />
       <div className="cm-form-footer"><button type="submit" className="cm-button cm-primary" disabled={busy}>{busy ? 'Saving…' : variant ? 'Save variant' : 'Create variant'}</button></div>

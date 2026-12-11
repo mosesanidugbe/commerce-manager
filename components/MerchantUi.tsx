@@ -1,11 +1,11 @@
 'use client'
 
-import { ArrowUpRight, Box, CircleAlert, Clock3, FlaskConical, History as HistoryIcon, LockKeyhole, RotateCcw, ShoppingBag, Sparkles } from 'lucide-react'
+import { ArrowUpRight, Box, CircleAlert, Clock3, History as HistoryIcon, LockKeyhole, RotateCcw, ShoppingBag, Sparkles, Store } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import type { Order, Variant } from '@/lib/contracts'
-import { brand, money } from '@/lib/config'
+import { brand, fallbackProductImage, money, productBrand } from '@/lib/config'
 
 export type ActionRunner = (action: () => Promise<unknown>, success: string) => Promise<boolean>
 
@@ -40,8 +40,8 @@ export function Amount({ value }: { value: number }) {
   return <span className="cm-money">{money(value)}</span>
 }
 
-export function PerfumeThumb({ image, alt = '' }: { image: string | null; alt?: string }) {
-  const safe = image?.startsWith('/bottles/') ? image : '/bottles/default.svg'
+export function ProductThumb({ image, alt = '' }: { image: string | null; alt?: string }) {
+  const safe = image && /^\/products\/[a-z0-9-]+\.svg$/.test(image) ? image : fallbackProductImage
   return <Image className="cm-thumb" src={safe} width={54} height={56} alt={alt} unoptimized />
 }
 
@@ -55,28 +55,33 @@ export function Notice({ tone, children }: { tone: 'error' | 'success' | 'info';
   return <div className={'cm-notice cm-notice-' + tone} role={tone === 'error' ? 'alert' : 'status'}><Icon size={17} aria-hidden="true" /><div>{children}</div></div>
 }
 
+export function BrandMark() {
+  return <Image className="cm-brand-glyph" src={productBrand.mark} width={36} height={36} alt="" unoptimized />
+}
+
 export function MerchantGate({ status, error, busy, retry, enter }: {
   status: 'loading' | 'gate' | 'error'; error: string; busy: boolean; retry: () => void; enter: () => void
 }) {
   return (
     <div className="cm-workspace cm-gate-outer">
       <header className="cm-gate-header">
-        <Link className="cm-wordmark" href="/"><span className="cm-brand-glyph"><FlaskConical size={20} aria-hidden="true" /></span>{brand.name}</Link>
-        <span className="cm-demo-badge"><span /> {brand.demoLabel}</span>
+        <Link className="cm-wordmark" href="/"><BrandMark /><span>{productBrand.name}<small>MERCHANT WORKSPACE</small></span></Link>
+        <span className="cm-demo-badge"><span /> Demo workspace</span>
       </header>
       <main className="cm-gate-card">
         <div className="cm-gate-intro">
-          <div className="cm-gate-rings" aria-hidden="true"><i /><i /><i /><FlaskConical size={76} strokeWidth={1} /></div>
-          <div className="cm-kicker cm-kicker-light"><span /> Merchant studio</div>
-          <h1>Behind the collection.</h1>
-          <p>A working inventory demo for {brand.name}, with a private set of sample stock and orders for this browser.</p>
-          <div className="cm-gate-line"><ShieldIcon /> ISOLATED DEMO WORKSPACE</div>
+          <div className="cm-gate-grid" aria-hidden="true"><i /><i /><i /></div>
+          <div className="cm-gate-illustration" aria-hidden="true"><Store strokeWidth={1.5} size={38} /></div>
+          <div className="cm-kicker cm-kicker-light"><span /> INDEPENDENT COMMERCE SOFTWARE</div>
+          <h1>From chat to stockroom.</h1>
+          <p>Try the merchant side of {productBrand.name} with sample orders and inventory for {brand.name}.</p>
+          <div className="cm-gate-line"><LockKeyhole size={14} aria-hidden="true" /> PRIVATE TO THIS BROWSER</div>
         </div>
         <section className="cm-gate-controls" aria-labelledby="cm-gate-title">
           <div className="cm-icon-tile"><LockKeyhole size={22} aria-hidden="true" /></div>
           <p className="cm-kicker"><span /> Safe to explore</p>
           <h2 id="cm-gate-title">Merchant sandbox</h2>
-          <p>Try a restock, reserve a fragrance, or record a verified transfer. Nothing here changes the real shop.</p>
+          <p>Try a restock or record a simulated transfer. This is a demo workspace, not a real merchant account.</p>
           <ul className="cm-gate-list">
             <li><Box size={16} aria-hidden="true" /> Same sample inventory as your demo storefront</li>
             <li><Clock3 size={16} aria-hidden="true" /> Reservations expire automatically</li>
@@ -91,11 +96,7 @@ export function MerchantGate({ status, error, busy, retry, enter }: {
           <Link className="cm-text-link" href="/">Back to demo storefront <ArrowUpRight size={14} aria-hidden="true" /></Link>
         </section>
       </main>
-      <footer className="cm-gate-footer">Independent demonstration. Not affiliated with {brand.name}.</footer>
+      <footer className="cm-gate-footer">{brand.name} is a fictional merchant. No real products or payments.</footer>
     </div>
   )
-}
-
-function ShieldIcon() {
-  return <LockKeyhole size={14} aria-hidden="true" />
 }
