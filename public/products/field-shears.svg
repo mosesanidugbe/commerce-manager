@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 492" role="img" aria-labelledby="title description">
+<title id="title">Field Shears</title><desc id="description">Gold-handled craft shears rest open on soft pink with a loop of thread.</desc><defs>
+  <linearGradient id="wood" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffe4ab"/><stop offset=".42" stop-color="#d8985f"/><stop offset=".75" stop-color="#af6840"/><stop offset="1" stop-color="#f2be81"/></linearGradient>
+  <linearGradient id="gold" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fae7ae"/><stop offset=".3" stop-color="#d49c55"/><stop offset=".63" stop-color="#8f5233"/><stop offset="1" stop-color="#dcad70"/></linearGradient>
+  <linearGradient id="steel" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e3e5eb"/><stop offset=".45" stop-color="#a9a9b5"/><stop offset=".49" stop-color="#efeff5"/><stop offset="1" stop-color="#c6c6d0"/></linearGradient>
+  <linearGradient id="metal" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f2ddd0"/><stop offset=".5" stop-color="#a47b6e"/><stop offset="1" stop-color="#694943"/></linearGradient>
+  <pattern id="grain" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="4" r=".75" fill="#33243d" opacity=".18"/><circle cx="7" cy="8" r=".45" fill="white" opacity=".7"/></pattern>
+  <pattern id="linen" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0H6M0 0V6" fill="none" stroke="#6c493d" stroke-width=".55" opacity=".32"/></pattern>
+  <pattern id="graph" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 0H13M0 0V13" fill="none" stroke="#8f93bd" stroke-width=".76" opacity=".6"/></pattern>
+  <filter id="object-shadow" x="-45%" y="-45%" width="200%" height="210%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="12" result="blur"/><feOffset in="blur" dx="10" dy="16" result="offset"/><feFlood flood-color="#2A1738" flood-opacity=".32" result="color"/><feComposite in="color" in2="offset" operator="in" result="shadow"/><feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="light" cx=".22" cy=".14" r=".9"><stop stop-color="white" stop-opacity=".56"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+</defs>
+<path fill="#F5DAD3" d="M0 0h660v492H0z"/>
+<path fill="url(#light)" d="M0 0h660v492H0z"/>
+<path fill="url(#grain)" opacity=".32" d="M0 0h660v492H0z"/>
+<circle cx="568" cy="59" r="184" fill="#e6bad8" opacity=".30"/><circle cx="568" cy="59" r="184" fill="none" stroke="white" opacity=".36"/><path d="M-46 470C111 414 168 490 319 454s237-130 391-98" fill="none" stroke="white" stroke-width="2" opacity=".4"/>
+<path d="M72 359c83-45 70-101 23-91-51 11-30 70 39 73 75 5 94-31 204-25 90 5 155 62 257 17" fill="none" stroke="#b66a8b" opacity=".65" stroke-width="3" stroke-linecap="round"/><g filter="url(#object-shadow)"><g transform="translate(329 248) rotate(24) scale(1.51)"><path d="M-5-14Q37-43 100-103L68-105 10-64-17-33z" fill="url(#steel)" stroke="#a1a0b2" stroke-width="1.2"/>
+<path d="M-3-21Q-19-55-61-102L-81-122Q-65-75-38-44l22 25" fill="url(#steel)" stroke="#9c9aae" stroke-width="1.3"/>
+<path d="m3-29 90-70M-10-27-70-110" stroke="white" stroke-opacity=".86" fill="none" stroke-width="2"/>
+<path d="M-25-27c-9 5-14 13-13 23 2 13 8 22-5 34-7 6-18 6-23 6-26 2-39 19-38 37 1 19 21 32 41 34 26 2 47-15 49-37 2-15-8-25-6-40 1-15 6-23 9-36 3-12-4-25-14-21Zm-35 79c15-1 29 5 28 17-1 12-13 22-31 21-13-1-24-7-24-17 0-12 10-20 27-21Z" fill="url(#gold)" fill-rule="evenodd" stroke="#80482e" stroke-width="1"/>
+<path d="M-11-31C-2-34 7-29 11-21c3 9 0 16-3 27-5 19 11 32 25 35 15 4 38 5 50 17 14 14 9 37-11 48-19 11-47 5-61-13C3 83 0 71-4 62s-17-20-22-51c-2-16 3-38 15-42Zm61 84c-16-3-27 1-28 11-2 11 8 24 23 28 14 5 29-1 34-10 3-12-9-24-29-29Z" fill="url(#gold)" fill-rule="evenodd" stroke="#80482e" stroke-width="1"/>
+<path d="M-93 68c4-12 13-19 27-21m102 1c15 2 38 7 46 22m-96-90c-8 6-10 12-10 19" fill="none" stroke="#ffdfa3" stroke-width="2" opacity=".78" stroke-linecap="round"/>
+<circle cx="-15" cy="-21" r="9" fill="#985c3c" stroke="#78492e"/><circle cx="-15.5" cy="-23" r="6" fill="#eec17e"/><path d="m-18-25 6 4" stroke="#7c5130" stroke-width="1.2"/></g></g><g transform="translate(512 147) rotate(61) scale(0.76)"><path d="M-1-60Q-6-59-5-44L-.7 63 2-44q1-16-3-16Zm0 4c-2 0-2 11 0 13 2-2 2-13 0-13Z" fill="url(#steel)" stroke="#7d768e" stroke-width=".8" fill-rule="evenodd"/></g>
+</svg>

@@ -1,18 +1,18 @@
 'use client'
 
 import {
-  ArrowRight, ArrowUpRight, Boxes, CircleDollarSign, Clock3, FlaskConical, History as HistoryIcon,
-  LayoutDashboard, LockKeyhole, Package, Plus, ReceiptText, RotateCcw, ShieldCheck, Sparkles,
+  ArrowRight, ArrowUpRight, Boxes, CircleDollarSign, Clock3, History as HistoryIcon,
+  LayoutDashboard, LockKeyhole, Package, Plus, ReceiptText, RotateCcw, ShieldCheck, Store,
 } from 'lucide-react'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ensureSession } from '@/lib/client'
-import { brand, money } from '@/lib/config'
+import { brand, conditionLabels, money, productBrand } from '@/lib/config'
 import type { Dashboard, History, Order } from '@/lib/contracts'
 import { InventorySection } from '@/components/MerchantInventory'
 import { OrdersSection } from '@/components/MerchantOrders'
 import type { OrderView } from '@/components/MerchantOrders'
-import { Amount, EmptyState, MerchantGate, merchantDate, Notice, PerfumeThumb, Ref, StatusPill, StockPill } from '@/components/MerchantUi'
+import { Amount, BrandMark, EmptyState, MerchantGate, merchantDate, Notice, ProductThumb, Ref, StatusPill, StockPill } from '@/components/MerchantUi'
 import './merchant.css'
 
 const sections = [
@@ -118,7 +118,7 @@ export default function MerchantPage() {
       await action()
       if (notifyStorefront && typeof BroadcastChannel !== 'undefined') {
         try {
-          const channel = new BroadcastChannel('bravion:inventory-changed')
+          const channel = new BroadcastChannel('orderfen:inventory-changed')
           channel.postMessage({ updated: true })
           channel.close()
         } catch {
@@ -172,8 +172,12 @@ export default function MerchantPage() {
 
   return (
     <div className="cm-workspace cm-shell">
+      <a className="cm-skip" href="#merchant-main">Skip to workspace</a>
       <aside className="cm-sidebar">
-        <Link href="/" className="cm-wordmark cm-sidebar-logo"><span className="cm-brand-glyph"><FlaskConical size={21} aria-hidden="true" /></span><span>{brand.name}<small>MERCHANT STUDIO</small></span></Link>
+        <div className="cm-sidebar-top">
+          <Link href="/" className="cm-wordmark cm-sidebar-logo"><BrandMark /><span>{productBrand.name}<small>MERCHANT WORKSPACE</small></span></Link>
+          <div className="cm-tenant"><span><Store size={17} aria-hidden="true" /></span><div><strong>{brand.name}</strong><small>Sample merchant</small></div></div>
+        </div>
         <div className="cm-sidebar-body">
           <p className="cm-sidebar-label">WORKSPACE</p>
           <nav aria-label="Merchant workspace">
@@ -185,10 +189,10 @@ export default function MerchantPage() {
           <Link className="cm-side-store" href="/">Open storefront <ArrowUpRight size={15} aria-hidden="true" /></Link>
         </div>
       </aside>
-      <main ref={main} className="cm-main" id="merchant-main">
+      <main ref={main} className="cm-main" id="merchant-main" tabIndex={-1}>
         <header className="cm-topbar">
-          <div className="cm-breadcrumb"><span>Merchant Studio</span><span aria-hidden="true">/</span><strong>{sections.find(({id}) => id === section)?.label}</strong></div>
-          <div className="cm-top-actions"><span className="cm-demo-badge"><span /> {brand.demoLabel}</span><Link href="/" className="cm-mobile-store" aria-label="Open storefront"><ArrowUpRight size={18} aria-hidden="true" /></Link>
+          <div className="cm-breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{sections.find(({id}) => id === section)?.label}</strong></div>
+          <div className="cm-top-actions"><span className="cm-demo-badge"><span /> Demo workspace</span><Link href="/" className="cm-mobile-store" aria-label="Open storefront"><ArrowUpRight size={18} aria-hidden="true" /></Link>
             <button type="button" className="cm-icon-button" aria-label="Refresh workspace" disabled={busy} title="Refresh workspace" onClick={() => void act(refresh,'Workspace refreshed.',false)}><RotateCcw size={16} aria-hidden="true" /></button>
           </div>
         </header>
@@ -199,7 +203,7 @@ export default function MerchantPage() {
           {section === 'inventory' ? <InventorySection products={dashboard.products} busy={busy} runAction={act} /> : null}
           {section === 'activity' ? <ActivityHistory history={dashboard.history} /> : null}
         </div>
-        <footer className="cm-footer"><span>Independent demonstration. No real inventory or payments.</span><span>{brand.name} / Merchant Studio</span></footer>
+        <footer className="cm-footer"><span>Sample inventory and orders. No real payments.</span><span>{productBrand.name} / Merchant workspace</span></footer>
       </main>
     </div>
   )
@@ -214,26 +218,26 @@ function Overview({dashboard, openOrder, createOrder, browse}: {
       .map((variant) => ({product,variant})))
     .sort((a,b) => a.variant.available - b.variant.available).slice(0,5)
   const numbers = [
-    { label: 'Recorded sales', value: money(dashboard.metrics.revenue), sub: 'Verified sample transfers', icon: CircleDollarSign, tone: 'green' },
-    { label: 'Pending orders', value: dashboard.metrics.pending, sub: 'Awaiting payment', icon: Clock3, tone: 'gold' },
-    { label: 'Paid orders', value: dashboard.metrics.paid, sub: 'Payment recorded', icon: ReceiptText, tone: 'cream' },
-    { label: 'Available units', value: dashboard.metrics.available, sub: String(dashboard.metrics.lowStock) + ' low or out-of-stock variants', icon: Boxes, tone: 'green' },
+    { label: 'Recorded sales', value: money(dashboard.metrics.revenue), sub: 'Verified sample transfers', icon: CircleDollarSign, tone: 'mint' },
+    { label: 'Pending orders', value: dashboard.metrics.pending, sub: 'Awaiting verification', icon: Clock3, tone: 'amber' },
+    { label: 'Paid orders', value: dashboard.metrics.paid, sub: 'Payment recorded', icon: ReceiptText, tone: 'lavender' },
+    { label: 'Available units', value: dashboard.metrics.available, sub: String(dashboard.metrics.lowStock) + ' low or out-of-stock variants', icon: Boxes, tone: 'blue' },
   ]
   return (
     <section className="cm-overview">
       <div className="cm-hero">
-        <div className="cm-hero-rings" aria-hidden="true"><i/><i/><i/><Sparkles size={35} strokeWidth={1} /></div>
         <div className="cm-hero-copy">
-          <div className="cm-kicker cm-kicker-light"><span /> {brand.name} merchant studio</div>
-          <h1 tabIndex={-1}>Inventory, in order.</h1>
-          <p>Track your collection and WhatsApp orders from one calm workspace. You still verify every bank transfer yourself.</p>
+          <div className="cm-kicker cm-kicker-light"><span /> WHATSAPP COMMERCE</div>
+          <h1 tabIndex={-1}>Commerce overview</h1>
+          <p>See what’s reserved, what’s running low and which bank transfers still need checking.</p>
+          <button type="button" className="cm-button cm-hero-action" onClick={createOrder}><Plus size={18} aria-hidden="true" /> New manual order</button>
         </div>
-        <button type="button" className="cm-button cm-hero-action" onClick={createOrder}><Plus size={18} aria-hidden="true" /> New manual order</button>
+        <WorkflowArt />
       </div>
       <div className="cm-metrics">
         {numbers.map(({label,value,sub,icon:Icon,tone}) => <div className="cm-card cm-metric" key={label}>
-          <div className={'cm-icon-tile cm-icon-' + tone}><Icon size={19} aria-hidden="true" /></div>
-          <p>{label}</p><strong>{value}</strong><small>{sub}</small>
+          <div className="cm-metric-label"><p>{label}</p><div className={'cm-icon-tile cm-icon-' + tone}><Icon size={18} aria-hidden="true" /></div></div>
+          <strong>{value}</strong><small>{sub}</small>
         </div>)}
       </div>
       <div className="cm-overview-grid">
@@ -253,8 +257,8 @@ function Overview({dashboard, openOrder, createOrder, browse}: {
           <header><div><div className="cm-kicker"><span /> Inventory</div><h2>Stock alerts</h2></div><button type="button" className="cm-text-link" onClick={() => browse('inventory')}>All stock <ArrowRight size={15} aria-hidden="true" /></button></header>
           {alerts.length ? <ul className="cm-alert-list">
             {alerts.map(({product,variant}) => <li key={variant.id}>
-              <PerfumeThumb image={product.image} />
-              <div className="cm-overview-name"><strong>{product.name}</strong><small>{variant.size} · {variant.condition} · {variant.available} available</small></div>
+              <ProductThumb image={product.image} />
+              <div className="cm-overview-name"><strong>{product.name}</strong><small>{variant.size} · {conditionLabels[variant.condition]} · {variant.available} available</small></div>
               <StockPill variant={variant} />
             </li>)}
           </ul> : <EmptyState title="Stock looks healthy" detail="Low-stock and sold-out variants will appear here." icon="inventory" />}
@@ -266,6 +270,17 @@ function Overview({dashboard, openOrder, createOrder, browse}: {
         <span><Package size={18} aria-hidden="true" /> <strong>Stock reduces only after payment</strong></span>
       </div>
     </section>
+  )
+}
+
+function WorkflowArt() {
+  return (
+    <div className="cm-workflow" aria-hidden="true">
+      <div className="cm-workflow-tracks"><i /><i /><i /></div>
+      <div className="cm-workflow-step cm-workflow-inbox"><ReceiptText size={20} strokeWidth={1.7} /><span>Order received</span><i /></div>
+      <div className="cm-workflow-step cm-workflow-held"><Package size={20} strokeWidth={1.7} /><span>Stock held</span><i /></div>
+      <div className="cm-workflow-step cm-workflow-verified"><ShieldCheck size={20} strokeWidth={1.7} /><span>Transfer verified</span><i /></div>
+    </div>
   )
 }
 
@@ -283,7 +298,7 @@ function ActivityHistory({history}: {history: History[]}) {
       </div>
       {events.length ? <ol className="cm-history">
         {events.map((event) => <li key={event.id}>
-          <div className={'cm-icon-tile ' + (event.delta !== null ? 'cm-icon-green' : 'cm-icon-gold')}>{event.delta !== null ? <Package size={18} aria-hidden="true" /> : <ReceiptText size={18} aria-hidden="true" />}</div>
+          <div className={'cm-icon-tile ' + (event.delta !== null ? 'cm-icon-mint' : 'cm-icon-lavender')}>{event.delta !== null ? <Package size={18} aria-hidden="true" /> : <ReceiptText size={18} aria-hidden="true" />}</div>
           <div><strong>{event.description}</strong><small>{merchantDate(event.createdAt)}{event.reference ? ' · ' + event.reference : ''}</small></div>
           {event.delta !== null ? <span className={'cm-delta ' + (event.delta < 0 ? 'cm-delta-down' : 'cm-delta-up')}>{event.delta > 0 ? '+' : ''}{event.delta}{event.resultingStock !== null ? <small>{event.resultingStock} on hand</small> : null}</span> : <span className="cm-event-kind">{event.kind.replace(/[_-]/g,' ')}</span>}
         </li>)}

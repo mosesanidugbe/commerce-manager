@@ -2,13 +2,14 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import type { PoolClient } from 'pg'
 import { BusinessError, settings, transaction } from './db'
 import { seedWorkspace } from './seed'
+import { productBrand } from './config'
 
-export const workspaceCookie = 'cm_workspace'
-export const merchantCookie = 'cm_merchant'
+export const workspaceCookie = 'orderfen_workspace'
+export const merchantCookie = 'orderfen_merchant'
 export const isToken = (token?: string): token is string => typeof token === 'string' && /^[0-9a-f]{64}$/.test(token)
 const hash = (token: string) => createHash('sha256').update(token).digest('hex')
 const newToken = () => randomBytes(32).toString('hex')
-export const orderReference = () => 'BRV-' + randomBytes(7).toString('hex').toUpperCase()
+export const orderReference = () => productBrand.referencePrefix + '-' + randomBytes(7).toString('hex').toUpperCase()
 
 export async function ensureWorkspace(token?: string) {
   return transaction(async (db) => {

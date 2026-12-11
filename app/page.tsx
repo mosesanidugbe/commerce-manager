@@ -1,13 +1,17 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, BadgeCheck, ChevronDown, CircleHelp, Menu, Search, ShoppingBag, SlidersHorizontal, X } from 'lucide-react'
+import {
+  ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, ClipboardCheck, LayoutGrid, Menu,
+  MessageCircle, PackageOpen, Search, ShoppingBag, X,
+} from 'lucide-react'
 import { api, ApiError, ensureSession } from '@/lib/client'
-import { brand } from '@/lib/config'
+import { brand, conditionLabels, productBrand } from '@/lib/config'
 import type { Catalog, OrderResponse, Product, Variant } from '@/lib/contracts'
 import {
-  conditionLabel, ProductCard, StorefrontCart, type CartLine,
+  ProductCard, StorefrontCart, type CartLine,
 } from '@/components/StorefrontCart'
 import './storefront.css'
 
@@ -15,12 +19,12 @@ type Filter = 'all' | Variant['condition']
 type Sort = 'featured' | 'name' | 'low' | 'high'
 
 const filters: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'All Products' },
-  { id: 'new', label: 'New Bottles' },
-  { id: 'decant', label: 'Decants & Samples' },
-  { id: 'pre-loved', label: 'Pre-loved' },
+  { id: 'all', label: 'All products' },
+  { id: 'new', label: conditionLabels.new },
+  { id: 'pre-loved', label: conditionLabels['pre-loved'] },
+  { id: 'decant', label: conditionLabels.decant },
 ]
-const stockChanged = 'bravion:inventory-changed'
+const stockChanged = 'orderfen:inventory-changed'
 
 function errorMessage(error: unknown) {
   return error instanceof Error ? error.message : 'Something went wrong. Please try again.'
@@ -94,7 +98,7 @@ export default function StorefrontPage() {
     }))
     .filter(({ product, variants }) => {
       if (!variants.length || (family !== 'all' && product.family !== family)) return false
-      const searchKeys = [product.name, product.brand, product.family, product.description, ...variants.map(v => conditionLabel[v.condition] + ' ' + v.size)].join(' ').toLowerCase()
+      const searchKeys = [product.name, product.brand, product.family, product.description, ...variants.map(v => conditionLabels[v.condition] + ' ' + v.size)].join(' ').toLowerCase()
       return query.toLowerCase().trim().split(/\s+/).every(part => searchKeys.includes(part))
     })
     .sort((a, b) => {
@@ -171,95 +175,126 @@ export default function StorefrontPage() {
 
   const shopLinks = (
     <>
-      <a aria-current="page" href="#collection" onClick={() => setMenuOpen(false)}>Collection</a>
+      <a href="#collection" onClick={() => setMenuOpen(false)}>Collection</a>
       <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How it works</a>
-      <Link href="/merchant">Merchant workspace <ArrowRight size={14} aria-hidden="true" /></Link>
+      <Link href="/merchant" className="of-shop-merchant">Merchant workspace <ArrowUpRight size={15} aria-hidden="true" /></Link>
     </>
   )
 
   return (
-    <div className="bv-store">
-      <a href="#collection" className="bv-skip">Skip to collection</a>
-      <div className="bv-demo-strip"><span aria-hidden="true" /> {brand.demoLabel} <b aria-hidden="true">·</b> Sample stock and orders only</div>
-      <header className="bv-nav">
-        <div className="bv-width bv-nav-inner">
-          <Link href="/" className="bv-wordmark">{brand.name.split(' ')[0]} <em>{brand.name.split(' ').slice(1).join(' ')}</em></Link>
-          <nav aria-label="Main navigation" className="bv-nav-links">{shopLinks}</nav>
-          <div className="bv-nav-actions">
-            <button type="button" className="bv-cart-trigger" onClick={() => { setMenuOpen(false); setCartOpen(true) }} aria-label={'Open bag, ' + itemCount + ' ' + (itemCount === 1 ? 'item' : 'items')}>
+    <div className="of-store">
+      <a href="#collection" className="of-skip">Skip to collection</a>
+      <div className="of-demo-strip">
+        <div className="of-width of-demo-inner">
+          <span className="of-product-credit">
+            <Image src={productBrand.mark} alt="" width={19} height={19} unoptimized />
+            <strong>{productBrand.name}</strong>
+          </span>
+          <span className="of-demo-label"><span aria-hidden="true" />{brand.demoLabel}</span>
+          <span className="of-demo-disclaimer">Sample stock only. No real orders or payments.</span>
+        </div>
+      </div>
+      <header className="of-shop-nav">
+        <div className="of-width of-nav-inner">
+          <Link href="/" className="of-shop-brand">
+            <span className="of-shop-mark"><PackageOpen size={21} aria-hidden="true" /></span>
+            <span><strong>{brand.name}</strong><small>Sample storefront</small></span>
+          </Link>
+          <nav aria-label="Main navigation" className="of-nav-links">{shopLinks}</nav>
+          <div className="of-nav-actions">
+            <button type="button" className="of-cart-trigger" onClick={() => { setMenuOpen(false); setCartOpen(true) }}>
               <ShoppingBag size={18} aria-hidden="true" />
-              <span>Bag</span>
-              <b>{itemCount}</b>
+              <span className="of-cart-label">Bag</span>{' '}
+              <b>{itemCount}</b>{' '}
+              <span className="sr-only">{itemCount === 1 ? 'item' : 'items'}</span>
             </button>
-            <button type="button" className="bv-menu-trigger" aria-expanded={menuOpen} aria-controls="bv-mobile-nav" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(!menuOpen)}>
-              {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            <button type="button" className="of-menu-trigger" aria-expanded={menuOpen} aria-controls="of-mobile-nav" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(!menuOpen)}>
+              {menuOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
             </button>
           </div>
         </div>
-        <nav hidden={!menuOpen} aria-label="Mobile navigation" id="bv-mobile-nav" className="bv-mobile-nav">{shopLinks}</nav>
+        <nav hidden={!menuOpen} aria-label="Mobile navigation" id="of-mobile-nav" className="of-mobile-nav">{shopLinks}</nav>
       </header>
       <main>
-        <section className="bv-hero" aria-labelledby="bv-hero-title">
-          <div className="bv-hero-inner">
-            <p className="bv-eyebrow"><i /> The Collection <i /></p>
-            <h1 id="bv-hero-title">Luxury fragrances.<br /><em>Personally curated.</em></h1>
-            <p className="bv-hero-description">Discover new bottles, pre-loved favourites and decants. Check what’s available and send one order enquiry on WhatsApp.</p>
-            <div className="bv-hero-points"><span><BadgeCheck size={15} /> Live demo availability</span><span><CircleHelp size={15} /> Bank transfers confirmed manually</span></div>
-          </div>
-        </section>
+        <div className="of-width of-hero-wrap">
+          <section className="of-hero" aria-labelledby="of-hero-title">
+            <div className="of-hero-copy">
+              <p className="of-hero-kicker"><LayoutGrid size={14} aria-hidden="true" />{brand.collection}</p>
+              <h1 id="of-hero-title">{brand.tagline}</h1>
+              <p className="of-hero-description">{brand.description}</p>
+              <a href="#collection" className="of-hero-cta">Browse the shop <ArrowDown size={16} aria-hidden="true" /></a>
+            </div>
+            <div className="of-hero-art" aria-hidden="true">
+              <div className="of-hero-frame">
+                <Image src={brand.heroImage} alt="" fill sizes="(max-width: 730px) 60vw, (max-width: 1200px) 32vw, 320px" unoptimized loading="eager" />
+              </div>
+              <span className="of-hero-art-index">01 / SHOP PREVIEW</span>
+              <span className="of-hero-art-tag"><i />Live demo stock</span>
+            </div>
+          </section>
+        </div>
 
-        <section id="collection" className="bv-filter-bar" aria-label="Browse fragrances">
-          <div className="bv-width bv-filter-inner">
-            <div className="bv-filter-top">
-              <h2><SlidersHorizontal size={16} aria-hidden="true" /> Filter &amp; Sort</h2>
-              <label className="bv-search">
-                <Search size={17} aria-hidden="true" />
-                <input type="search" placeholder="Search fragrances" aria-label="Search fragrances" value={query} onChange={event => setQuery(event.target.value)} />
-              </label>
-              <label className="bv-sort"><span className="sr-only">Sort products</span>
-                <select value={sort} onChange={event => setSort(event.target.value as Sort)}>
-                  <option value="featured">Sort: Featured</option><option value="low">Price: Low to High</option><option value="high">Price: High to Low</option><option value="name">Name: A–Z</option>
+        <section id="collection" className="of-width of-catalog" aria-labelledby="of-catalog-title">
+          <div className="of-catalog-head">
+            <div>
+              <p className="of-eyebrow"><span aria-hidden="true" />THE SAMPLE CATALOG</p>
+              <h2 id="of-catalog-title">Shop the collection</h2>
+            </div>
+            <label className="of-search">
+              <Search size={19} aria-hidden="true" />
+              <input type="search" placeholder="Search products…" aria-label="Search products" value={query} onChange={event => setQuery(event.target.value)} />
+            </label>
+          </div>
+          <div className="of-filter-bar" aria-label="Filter and sort products">
+            <div className="of-filter-row" role="group" aria-label="Filter by variant type">
+              {filters.map(item => <button key={item.id} type="button" className="of-chip" aria-pressed={item.id === filter} onClick={() => setFilter(item.id)}>{item.label}</button>)}
+            </div>
+            <div className="of-select-row">
+              <label className="of-select">
+                <span className="sr-only">Product category</span>
+                <select aria-label="Product category" value={family} onChange={event => setFamily(event.target.value)}>
+                  <option value="all">All categories</option>
+                  {families.map(item => <option key={item} value={item}>{item}</option>)}
                 </select>
-                <ChevronDown size={15} aria-hidden="true" />
+                <ChevronDown size={14} aria-hidden="true" />
+              </label>
+              <label className="of-select">
+                <span className="sr-only">Sort products</span>
+                <select aria-label="Sort products" value={sort} onChange={event => setSort(event.target.value as Sort)}>
+                  <option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name: A–Z</option>
+                </select>
+                <ChevronDown size={14} aria-hidden="true" />
               </label>
             </div>
-            <div className="bv-filter-rows">
-              <div className="bv-filter-row">
-                <span className="bv-filter-label">Type</span>
-                {filters.map(item => <button key={item.id} type="button" className="bv-chip" aria-pressed={item.id === filter} onClick={() => setFilter(item.id)}>{item.label}</button>)}
-              </div>
-              <div className="bv-filter-row">
-                <span className="bv-filter-label">Family</span>
-                <button type="button" className="bv-chip" aria-pressed={family === 'all'} onClick={() => setFamily('all')}>All</button>
-                {families.map(item => <button type="button" className="bv-chip" key={item} aria-pressed={family === item} onClick={() => setFamily(item)}>{item}</button>)}
-                <label className="bv-stock-filter"><input type="checkbox" checked={inStockOnly} onChange={event => setInStockOnly(event.target.checked)} /> In stock only</label>
-              </div>
-            </div>
           </div>
+          <div className="of-results-row">
+            <p aria-live="polite">{catalog ? matches.length + ' ' + (matches.length === 1 ? 'product' : 'products') : catalogError ? 'Inventory unavailable' : 'Loading products…'}</p>
+            {placement && <button type="button" className="of-linkbutton" onClick={() => setCartOpen(true)}>View reservation <ArrowRight size={14} aria-hidden="true" /></button>}
+            <label className="of-stock-filter"><input type="checkbox" checked={inStockOnly} onChange={event => setInStockOnly(event.target.checked)} /> In stock only</label>
+          </div>
+          {catalogError && <div className="of-error" role="alert"><span>Couldn’t refresh inventory. {catalogError}</span><button type="button" onClick={() => void refresh()}>Retry</button></div>}
+          {!catalog && !catalogError && <div className="of-grid" aria-label="Loading product collection" aria-busy="true">{[0, 1, 2, 3].map(id => <div key={id} className="of-placeholder" />)}</div>}
+          {catalog && matches.length === 0 && <div className="of-empty"><Search size={26} aria-hidden="true" /><h3>No products found</h3><p>Try a different search or change your filters.</p><button type="button" className="of-secondary" onClick={resetFilters}>Clear filters</button></div>}
+          {matches.length > 0 && <div className="of-grid">{matches.map(({ product, variants }) => <ProductCard key={product.id} product={product} variants={variants} cart={cart} onAdd={handleAdd} />)}</div>}
         </section>
 
-        <section className="bv-width bv-catalog" aria-label="Fragrance collection">
-          <div className="bv-results-row"><p aria-live="polite">{catalog ? 'Showing ' + matches.length + ' ' + (matches.length === 1 ? 'fragrance' : 'fragrances') : 'Sample collection'}</p>{placement && <button type="button" className="bv-linkbutton" onClick={() => setCartOpen(true)}>View reservation {placement.order.reference} <ArrowRight size={14} /></button>}</div>
-          {catalogError && <div className="bv-error" role="alert"><span>Couldn’t refresh inventory. {catalogError}</span><button type="button" onClick={() => void refresh()}>Retry</button></div>}
-          {!catalog && !catalogError && <div className="bv-grid" aria-label="Loading fragrance collection" aria-busy="true">{[0, 1, 2].map(id => <div key={id} className="bv-placeholder" />)}</div>}
-          {catalog && matches.length === 0 && <div className="bv-empty"><Search size={26} aria-hidden="true" /><h3>No fragrances found</h3><p>Try a different search, category or scent family.</p><button type="button" className="bv-secondary" onClick={resetFilters}>Clear filters</button></div>}
-          {matches.length > 0 && <div className="bv-grid">{matches.map(({ product, variants }) => <ProductCard key={product.id} product={product} variants={variants} cart={cart} onAdd={handleAdd} />)}</div>}
-        </section>
-
-        <section id="how-it-works" className="bv-how" aria-labelledby="bv-how-title">
-          <div className="bv-width">
-            <p className="bv-eyebrow"><i /> The Demo Experience <i /></p>
-            <h2 id="bv-how-title">From discovery to order.</h2>
-            <div className="bv-how-grid">
-              <div><span>01</span><h3>Choose your scent</h3><p>Browse sample products and add your preferred size and quantity to the bag.</p></div>
-              <div><span>02</span><h3>Reserve and enquire</h3><p>Create a pending order with a reference, then open a WhatsApp draft for the demo recipient only.</p></div>
-              <div><span>03</span><h3>Verify in the dashboard</h3><p>Review the order in your private sample workspace and simulate marking a transfer as paid.</p></div>
-            </div>
-            <Link href="/merchant" className="bv-footer-cta">Explore merchant workspace <ArrowRight size={16} /></Link>
+        <section id="how-it-works" className="of-width of-how" aria-labelledby="of-how-title">
+          <div className="of-how-head">
+            <div><p className="of-eyebrow"><span aria-hidden="true" />THE ORDER WORKFLOW</p><h2 id="of-how-title">From shop to WhatsApp.</h2></div>
+            <Link href="/merchant" className="of-footer-cta">Explore merchant workspace <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          </div>
+          <div className="of-how-grid">
+            <div><span><ShoppingBag size={19} aria-hidden="true" /></span><h3>1. Build a bag</h3><p>Choose variants and quantities based on the stock available in this sample workspace.</p></div>
+            <div><span><MessageCircle size={19} aria-hidden="true" /></span><h3>2. Reserve and share</h3><p>Get an order reference and open a prefilled WhatsApp draft for the demo recipient.</p></div>
+            <div><span><ClipboardCheck size={19} aria-hidden="true" /></span><h3>3. Verify the transfer</h3><p>Simulate verifying a transfer in the merchant workspace. Stock updates after payment is marked.</p></div>
           </div>
         </section>
       </main>
-      <footer className="bv-footer"><div className="bv-width"><span className="bv-wordmark">{brand.name}</span><p>Independent demonstration. Not affiliated with {brand.name}. No real orders or payments.</p></div></footer>
+      <footer className="of-footer"><div className="of-width">
+        <span className="of-product-credit"><Image src={productBrand.mark} alt="" width={22} height={22} unoptimized /><strong>{productBrand.name}</strong></span>
+        <p>{brand.name} is a fictional store. No real orders or transfers.</p>
+        <p>{productBrand.tagline}</p>
+      </div></footer>
       <div className="sr-only" role="status" aria-live="polite">{notice}</div>
       <StorefrontCart open={cartOpen} onClose={() => setCartOpen(false)} lines={lines} customerName={customerName} onNameChange={setCustomerName} submit={checkout} valid={checkoutValid} submitting={submitting} error={checkoutError} placement={placement} onQuantityChange={setQuantity} reservationMinutes={catalog?.reservationMinutes} />
     </div>

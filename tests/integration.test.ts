@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import pg from 'pg'
-import { addProduct, addVariant, catalog, createOrder, dashboard, editOrder, editProduct, editVariant, restock, transitionOrder, whatsappDraft } from '../lib/commerce'
+import { addProduct, addVariant, catalog, productInput, createOrder, dashboard, editOrder, editProduct, editVariant, restock, transitionOrder, whatsappDraft } from '../lib/commerce'
 import { BusinessError } from '../lib/db'
 import { ensureWorkspace, grantMerchant, withWorkspace } from '../lib/session'
 
@@ -31,7 +31,7 @@ test('simultaneous orders for the last unit cannot oversell; cancel releases the
   const token = (await ensureWorkspace()).token!
   const merchant = (await grantMerchant(token)).token!
   const initial = await withWorkspace(token, undefined, false, catalog)
-  const variant = initial.products.find((p) => p.name === 'Mango Aoud')!.variants.find((v) => v.condition === 'pre-loved')!
+  const variant = initial.products.find((p) => p.name === 'Weft Starter Kit')!.variants.find((v) => v.size === 'Mini')!
   assert.equal(variant.available, 1)
   const input = book(variant.id)
   const results = await Promise.allSettled([
@@ -55,7 +55,7 @@ test('price snapshot survives editing; simultaneous payment confirmation deducts
   const token = (await ensureWorkspace()).token!
   const merchant = (await grantMerchant(token)).token!
   const initial = await withWorkspace(token, undefined, false, catalog)
-  const variant = initial.products.find((p) => p.name === 'Gris Charnel')!.variants[0]
+  const variant = initial.products.find((p) => p.name === 'Field Shears')!.variants[0]
   const guest = await withWorkspace(token, undefined, false, (db, ws) => createOrder(db, ws, book(variant.id, 2), 'storefront'))
   await withWorkspace(token, merchant, true, (db, ws) => editVariant(db, ws, variant.id, { price: 999999 }))
   const edited = await withWorkspace(token, merchant, true, (db, ws) =>
@@ -79,7 +79,7 @@ test('price snapshot survives editing; simultaneous payment confirmation deducts
 test('orders expire, and restocking plus product/variant administration reaches the storefront', required, async () => {
   const token = (await ensureWorkspace()).token!
   const merchant = (await grantMerchant(token)).token!
-  const create = { name: 'Sample Iris', brand: 'Demo', family: 'Floral', description: 'Example.', variants: [{ size: '5ml', condition: 'decant' as const, price: 9000, stock: 2 }] }
+  const create = { name: 'Sample Ribbon', brand: 'Demo', family: 'Materials', description: 'Example.', variants: [{ size: '2 metres', condition: 'decant' as const, price: 9000, stock: 2 }] }
   const p = await withWorkspace(token, merchant, true, (db, ws) => addProduct(db, ws, create))
   const guestOne = await withWorkspace(token, undefined, false, catalog)
   const v = guestOne.products.find((x) => x.id === p.id)!.variants[0]
@@ -95,7 +95,7 @@ test('orders expire, and restocking plus product/variant administration reaches 
   assert.equal(afterExpiry.history.filter((h) => h.reference === pending.reference && h.kind === 'expiry').length, 1)
   await assert.rejects(withWorkspace(token, merchant, true, (db, ws) => transitionOrder(db, ws, pending.id, 'pay')), isStatus(409))
   await withWorkspace(token, merchant, true, (db, ws) => restock(db, ws, v.id, { quantity: 5, note: 'Sample refill' }))
-  await withWorkspace(token, merchant, true, (db, ws) => addVariant(db, ws, p.id, { size: '10ml', condition: 'decant', price: 15000, stock: 1 }))
+  await withWorkspace(token, merchant, true, (db, ws) => addVariant(db, ws, p.id, { size: '4 metres', condition: 'decant', price: 15000, stock: 1 }))
   const guestTwo = await withWorkspace(token, undefined, false, catalog)
   assert.equal(guestTwo.products.find((x) => x.id === p.id)?.variants.length, 2)
   assert.equal(guestTwo.products.find((x) => x.id === p.id)?.variants.find((x) => x.id === v.id)?.available, 7)
@@ -118,11 +118,19 @@ test('WhatsApp draft fails closed and formats the quoted NGN numbers for the con
     const draft = new URL(whatsappDraft(order)!)
     assert.equal(draft.origin, 'https://wa.me')
     assert.equal(draft.pathname, '/2348000000000')
-    assert.match(draft.searchParams.get('text')!, /DEMO ONLY/)
+    assert.match(draft.searchParams.get('text')!, /DEMO ONLY · Koru & Spool/)
     assert.ok(draft.searchParams.get('text')!.includes(order.reference))
-    assert.ok(draft.searchParams.get('text')!.includes('₦150,000'))
+    assert.ok(draft.searchParams.get('text')!.includes('₦14,500'))
   } finally {
     if (saved === undefined) delete process.env.DEMO_WHATSAPP_NUMBER
     else process.env.DEMO_WHATSAPP_NUMBER = saved
   }
+})
+
+test('product image validation keeps the local illustration boundary', () => {
+  const product = { name: 'Sample kit', brand: 'Demo', family: 'Kits', description: '',
+    variants: [{ size: 'Small', condition: 'new', price: 5000, stock: 1 }] }
+  assert.equal(productInput.safeParse({ ...product, image: '/products/weft-starter-kit.svg' }).success, true)
+  assert.equal(productInput.safeParse({ ...product, image: 'https://example.test/picture.svg' }).success, false)
+  assert.equal(productInput.safeParse({ ...product, image: '/products/../example.svg' }).success, false)
 })

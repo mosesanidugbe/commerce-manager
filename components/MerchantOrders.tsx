@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight, Check, CircleDollarSign, Clock3, PackageC
 import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { api } from '@/lib/client'
-import { money } from '@/lib/config'
+import { conditionLabels, money } from '@/lib/config'
 import type { Order, Product } from '@/lib/contracts'
 import { Amount, EmptyState, merchantDate, Notice, Ref, StatusPill } from './MerchantUi'
 import type { ActionRunner } from './MerchantUi'
@@ -14,7 +14,6 @@ type OrderDraft = { customerName: string; deliveryFee: string; notes: string; it
 export type OrderView = { id: string; edit: boolean } | null
 type OrderAction = 'pay' | 'fulfil' | 'cancel'
 
-const conditions = { new: 'New', 'pre-loved': 'Pre-loved', decant: 'Decant' }
 const statuses = ['all', 'pending', 'paid', 'cancelled', 'fulfilled'] as const
 
 function initialDraft(order: Order | null): OrderDraft {
@@ -62,7 +61,7 @@ export function OrdersSection({ orders, products, selected, setSelected, creatin
       <div className="cm-card cm-list-card">
         <div className="cm-filter-row">
           <label className="cm-search"><Search size={17} aria-hidden="true" /><span className="sr-only">Search orders</span>
-            <input type="search" placeholder="Search name, reference or fragrance" value={search} onChange={(event) => setSearch(event.target.value)} />
+            <input type="search" placeholder="Search name, reference or product" value={search} onChange={(event) => setSearch(event.target.value)} />
           </label>
           <label className="cm-small-select"><span className="sr-only">Filter order status</span><select value={status} onChange={(e) => setStatus(e.target.value as typeof status)}>
             {statuses.map((key) => <option key={key} value={key}>{key === 'all' ? 'All statuses' : key.charAt(0).toUpperCase() + key.slice(1)}</option>)}
@@ -147,15 +146,15 @@ function OrderForm({ order, products, busy, runAction, onClose }: {
           <label>Agreed delivery charge (₦)<input required type="number" min={0} max={10_000_000} step={1} value={draft.deliveryFee} onChange={(e) => update('deliveryFee', e.target.value)} /></label>
         </div>
         <fieldset className="cm-lines">
-          <legend>Fragrance lines</legend>
+          <legend>Order items</legend>
           {draft.items.map((item, index) => {
             const options = choices.filter(({ variant }) => (variant.available > 0 || savedLine(variant.id)) || variant.id === item.variantId)
             const missing = savedLine(item.variantId)
             return <div className="cm-line-editor" key={index}>
-              <label>Fragrance {index + 1}<select required value={item.variantId} onChange={(event) => updateLine(index, {variantId: event.target.value, quantity: '1'})}>
-                <option value="">Select a fragrance</option>
+              <label>Product {index + 1}<select required value={item.variantId} onChange={(event) => updateLine(index, {variantId: event.target.value, quantity: '1'})}>
+                <option value="">Select a product variant</option>
                 {options.map(({product, variant}) => <option key={variant.id} value={variant.id}>
-                  {product.name} · {variant.size} · {conditions[variant.condition]} ({maxQuantity(variant.id)} available)
+                  {product.name} · {variant.size} · {conditionLabels[variant.condition]} ({maxQuantity(variant.id)} available)
                 </option>)}
                 {missing && !chosen(item.variantId) ? <option value={missing.variantId}>{missing.productName} · {missing.size} (existing line)</option> : null}
               </select></label>
@@ -164,7 +163,7 @@ function OrderForm({ order, products, busy, runAction, onClose }: {
             </div>
           })}
         </fieldset>
-        <button className="cm-button cm-secondary cm-fit" type="button" disabled={draft.items.length >= 24 || busy} onClick={() => setDraft((previous) => ({...previous, items: [...previous.items, {variantId: '', quantity: '1'}]}))}><Plus size={16} aria-hidden="true" /> Add fragrance line</button>
+        <button className="cm-button cm-secondary cm-fit" type="button" disabled={draft.items.length >= 24 || busy} onClick={() => setDraft((previous) => ({...previous, items: [...previous.items, {variantId: '', quantity: '1'}]}))}><Plus size={16} aria-hidden="true" /> Add order item</button>
         <label>Order notes <span className="cm-muted">(optional)</span><textarea rows={2} maxLength={400} value={draft.notes} onChange={(e) => update('notes', e.target.value)} placeholder="e.g. Confirm delivery window over WhatsApp" /></label>
         <div className="cm-form-footer"><span>Order estimate <strong><Amount value={subtotal + (Number(draft.deliveryFee) || 0)} /></strong></span>
           <button type="submit" className="cm-button cm-primary" disabled={busy}>{busy ? 'Saving…' : order ? 'Save changes' : 'Create pending order'} <ArrowUpRight size={16} aria-hidden="true" /></button>
@@ -198,12 +197,12 @@ function OrderDetail({order, busy, runAction, onClose, onEdit}: {
       </div>
       <ul className="cm-detail-lines">
         {order.lines.map((line) => <li key={line.variantId}>
-          <div><strong>{line.productName}</strong><small>{line.brand} · {line.size} · {conditions[line.condition]} · ×{line.quantity}</small></div>
+          <div><strong>{line.productName}</strong><small>{line.brand} · {line.size} · {conditionLabels[line.condition]} · ×{line.quantity}</small></div>
           <Amount value={line.unitPrice * line.quantity} />
         </li>)}
       </ul>
       <dl className="cm-order-total">
-        <div><dt>Fragrances</dt><dd>{money(order.subtotal)}</dd></div>
+        <div><dt>Subtotal</dt><dd>{money(order.subtotal)}</dd></div>
         <div><dt>Agreed delivery</dt><dd>{money(order.deliveryFee)}</dd></div>
         <div><dt>Total</dt><dd>{money(order.total)}</dd></div>
       </dl>

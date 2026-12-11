@@ -1,55 +1,57 @@
-# Bravion Resources · Commerce Manager demo
+# Orderfen
 
-An **unofficial**, sample-only fragrance storefront and merchant workspace. Built to demonstrate a simpler version of Bravion’s existing WhatsApp and bank-transfer workflow, not to replace or connect to its website. No affiliation or real sales.
+**From chat to confirmed.** Orderfen gives WhatsApp sellers a live view of what’s available and a single workspace for orders, stock and manual bank-transfer confirmations.
 
-- **Storefront:** search, sort and filter the catalogue, choose a size/condition, build a bag, reserve available stock, and preview a formatted WhatsApp draft with a reference.
-- **Merchant workspace:** review sample sales, create or edit pending orders, set an agreed delivery charge, simulate verifying a bank transfer, fulfil or cancel orders, and manage products, variants, restocks and history.
-- **Stack:** Next.js App Router (React and TypeScript), Tailwind CSS, and PostgreSQL. No payment processor, bank information, external image fetches, or WhatsApp API.
+This branch is a local, sample-only product showcase. **Koru & Spool** is a fictional craft-supply merchant. Its prices, customer labels, orders and stock counts are invented. The product illustrations and the Orderfen mark were created for this project and are served locally.
 
-The shop’s cream, forest green, brass and Playfair Display/DM Sans were taken as design cues from the [existing catalogue](https://bravionresources.com/shop). Seeded listings use representative products and some observed prices, with rewritten descriptions, original illustrative bottle art, and invented counts/decant variants. They are **not current offers, stock or prices**. Only approved artwork should be used in a live project.
+## What it does
+
+- **Shop:** Browse, search, sort and filter the catalogue. Choose variants, build a multi-item bag, reserve available stock and open a formatted WhatsApp draft with an order reference.
+- **Orders:** Find a reservation or create an order manually, edit the agreed details, simulate verifying a transfer, then fulfil or cancel it.
+- **Inventory:** Add, edit and archive products and variants, restock, see low or out-of-stock items, and review sales and stock history.
+- **Stack:** Next.js App Router, React, TypeScript, Tailwind and PostgreSQL. No paid integrations, payment processor, WhatsApp API, or externally fetched images.
 
 ## Run locally
 
-1. Install Node.js 22.12+ and use a **dedicated demo PostgreSQL database** (PostgreSQL 15+). PostgreSQL 17 was used to verify the demo. The database need not contain any data or real customer records.
-2. Run npm ci. Copy .env.example to .env.local and set DATABASE_URL. Example value: postgresql://postgres:postgres@localhost:5432/commerce_demo. With hosted Postgres, use the provider’s TLS connection string. Set DATABASE_DIRECT_URL separately if you use a pooled URL for the app but want a direct connection for migration.
-3. Run npm run db:migrate. Run this on the demo database only. It creates the cm_ tables and indexes, without seeding any shared workspace.
-4. Set DEMO_WHATSAPP_NUMBER to the approved test recipient when you want the draft link enabled. Nigerian local or +234 format works. **Never use the business’s real number.** It is server configuration and is not uploaded with this repository. Viewers can see the destination of the generated draft. Blank or malformed values disable the link, not order creation.
-5. Run npm run dev and open http://localhost:3000.
+1. Install Node.js 22.12+ and PostgreSQL 15+. Use a **new, dedicated database** for Orderfen sample workspaces. Do not point this branch at an existing demo or a real merchant database.
+2. Run `npm ci`. Copy `.env.example` to `.env.local` and set `DATABASE_URL`, e.g. `postgresql://postgres:postgres@localhost:5432/orderfen_demo`. For a pooled URL, `DATABASE_DIRECT_URL` can optionally point migration and prune scripts at a direct connection.
+3. Run `npm run db:migrate`. It creates the existing `cm_` tables and indexes; a private sample workspace is seeded when a browser enters for the first time.
+4. Leave `DEMO_WHATSAPP_NUMBER` blank to disable the draft link. To try the link, use only an authorised test recipient in Nigerian local or +234 format. The recipient is visible in the generated URL. Never put a live merchant number or real customer information in sample data.
+5. Run `npm run dev` and open `http://localhost:3000`.
 
-## Try the two sides
+## Try the customer-to-merchant flow
 
-1. In the collection, add two fragrances. Reserve the demo order and note the order reference. Availability drops immediately when units are held; the physical count has not changed.
-2. Open **Merchant workspace** (/merchant) in the **same browser/profile** and click **Enter merchant sandbox**. No password is needed to role-play a merchant in your own isolated sample workspace. This does not grant access to any other browser’s or business’s data.
-3. Find the reference in **Orders**, optionally edit the agreed delivery charge, then **Mark as paid** and confirm. The simulated transfer confirmation deducts the reserved items from stock exactly once. Mark **Fulfilled** to complete the order. No transfer or WhatsApp message is sent by the app.
-4. In **Inventory**, restock an existing size or create a sample listing. Go back to the collection to see the updated availability. Open a private window or clear the site’s cookies to get a fresh workspace.
+1. Add a **Weft Starter Kit** and **Field Shears** to the bag. Reserve the demo order. Available stock drops when a unit is held; on-hand stock has not changed.
+2. Open **Merchant workspace** (`/merchant`) in the **same browser/profile** and select **Enter merchant sandbox**. A private window opens a separate sample workspace.
+3. Find the reference in **Orders** and optionally edit the agreed delivery charge. Choose **Mark as paid** and confirm the simulation. Stock is deducted once. Mark the order fulfilled to finish without a second deduction.
+4. In **Inventory**, restock the sold-out **Moss Ribbon** and return to the shop to see availability update. This changes sample stock, not real inventory.
 
-## Deploy on Vercel
+## Adapt it for another merchant
 
-- Create a separate hosted PostgreSQL database for the demo. [Neon’s pooled connection string](https://neon.com/docs/connect/connection-pooling) is one option for serverless use; a standard hosted PostgreSQL pool is also supported. Do not use a live business database.
-- Run npm run db:migrate locally against that hosted demo database with DATABASE_DIRECT_URL or DATABASE_URL. Use the direct connection for migration if your provider recommends it. No migration runs during the Vercel build.
-- Import this GitHub repository as a [Next.js project](https://vercel.com/docs/frameworks/full-stack/nextjs). Keep the default output and use npm run build if overriding the Build Command. Use Node 22 or another supported Node version meeting the minimum.
-- In Vercel Project Settings add DATABASE_URL and, optionally, DEMO_WHATSAPP_NUMBER to the deployment environments you intend to use. Set APP_ORIGIN only if an external proxy results in a mismatched origin; its value must be the exact origin for that deployment, with no trailing slash. Redeploy after updating env variables.
-- Share a test deployment only with the intended audience. The test number can be seen in the WhatsApp link when configured. For anything more than a small client walkthrough, add deployment access protection or service-side rate limiting before publishing. Noindex is not access control.
+- `lib/config.ts`: product name and mark separate from the merchant name, display copy, palette, currency, locale, timezone, low-stock threshold, variant condition labels, and local image picker. The sample defaults to NGN, Lagos time and Nigerian WhatsApp recipients.
+- `lib/seed.ts` and `public/products/`: change sample items and original product illustrations. Ship any new illustrated assets locally; merchant image URLs are restricted to local SVG paths in that directory.
+- The existing API/database keys `family` and `size` display as collection and variant. Stable stored condition values `new`, `pre-loved`, and `decant` display as New, Reclaimed and Sample pack via configuration. No schema rewrite is needed.
+- `lib/commerce.ts`, `lib/session.ts` and `db/schema.sql`: reservation, payment, scoping and inventory safeguards. Leave those rules in place when reskinning.
 
-## Business rules and security
+## Demo safety and production boundary
 
-- Quantities, statuses, stock, shipping fees and prices are validated server side. Integer naira is used throughout. A single transaction locks the workspace row before changing orders or inventory. A held unit is unavailable to other pending orders in that workspace, and the database prevents negative on-hand stock. Existing lines retain their quoted product details and prices; newly added lines use current prices.
-- Pending orders reserve stock for **30 minutes** by default. Cancellation or timeout releases holds without deducting stock. Expiration is evaluated and logged on the next API access, without a cron dependency. Being marked paid deducts on-hand stock in the same transaction as the status change; repeat confirmation returns the existing result. Paid orders cannot be cancelled by the demo. Fulfilment creates no second deduction.
-- Each workspace uses an opaque browser cookie; merchant actions require a separate scoped grant cookie. Both credentials are hashed in the database; cookies are HttpOnly, SameSite Strict, and Secure on deployed HTTPS. Mutations require a same-origin browser request. ID lookups and foreign keys are scoped to the workspace. Browser roles are intentionally simulated; this is **not** production staff authentication.
-- Workspaces last **24 hours** by default. A new workspace removes expired workspaces when provisioning; optionally run npm run db:prune periodically against the demo database. Workspace creation has a cap of 200 active sessions by default, but a public deployment still requires traffic and cost protections. Caps and reservation durations are configurable in .env.example.
-- Use sample labels only. No production customer details, addresses, proof of transfer, or bank details are needed. Do not use this system for real stock or real bank transfers.
-
-## Reuse
-
-- lib/config.ts: visible brand name, currency, locale, palette, and low-stock threshold.
-- lib/seed.ts and public/bottles: change sample products, quantities and assets.
-- lib/contracts.ts, lib/commerce.ts, db/schema.sql: shared data shapes and inventory/ordering rules.
-- app/page.tsx and app/merchant: customer and merchant interfaces with separately scoped styling. The frontend is intentionally modelled on Bravion’s storefront; review display copy, fonts and CSS when rebranding.
+- Pending orders reserve stock for 30 minutes by default. Cancelling or expiring one releases it. Expiry is recorded on the next workspace access; it does not need a scheduled worker.
+- The server locks the workspace row for order and inventory writes. Stock cannot go negative; past order lines keep their quoted price; repeat payment confirmation does not double-deduct.
+- Each browser has a separate sandbox with opaque HttpOnly cookies and an explicit merchant grant. Tokens are hashed; mutations are same-origin, and database rows and relations are scoped by workspace. HTTPS cookies are Secure. Sandbox entry is role simulation, **not** production staff authentication.
+- A workspace lasts 24 hours by default. The sample workspace cap, retention and hold times are configurable. Run `npm run db:prune` only against a dedicated demo database.
+- No real money moves and no message is sent by the application. It opens a draft only. No automatic transfer reconciliation, customer database, image uploads or shipping integration.
+- Automated Vercel Git deployments are disabled in `vercel.json` for this review branch. Nothing needs to be hosted to run, test or record it. Before a real merchant rollout, plan production authentication, shared merchant inventory (rather than per-browser sandbox stock), data migration/backups, traffic protection, and separately agreed hosting. Noindex is not access control.
 
 ## Verify
 
-Run npm run lint, npm run typecheck and npm run build. For the Postgres integration suite export DATABASE_URL for a disposable migrated database before running npm test; it creates sandbox records and forces one test order to expire. Do not run it against a live database.
+```sh
+npm run lint
+npm run typecheck
+npm run build
+# Export DATABASE_URL for a disposable, migrated PostgreSQL database.
+npm test
+npx playwright install chromium
+npm run test:e2e
+```
 
-For browser tests set the same DATABASE_URL, build first, run npx playwright install chromium and npm run test:e2e. The suite starts the production server, exercises the storefront/dashboard, and intercepts WhatsApp so no message is sent. Set TEST_DEMO_WHATSAPP_NUMBER privately (local Nigerian format) to check the authorised destination instead of the synthetic default. Set PLAYWRIGHT_CHROMIUM_EXECUTABLE when using an existing Chromium binary. CAPTURE_SCREENSHOTS=1 saves captures under docs/.
-
-The demo has no payment integrations, automatic transfer reconciliation, real shipping calculation, true multi-user business accounts, image uploads, webhooks, or real-delivery tracking. WhatsApp delivery itself was not exercised; preview and routing were tested without contacting a recipient.
+Browser tests run the production server at localhost and cover desktop and emulated Android. WhatsApp navigation is intercepted; the tests never send a message. Set `CAPTURE_SCREENSHOTS=1` to save images under `docs/`. `PLAYWRIGHT_CHROMIUM_EXECUTABLE` can point at an existing Chromium binary.
